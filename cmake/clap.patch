@@ -1,0 +1,60 @@
+--- a/clap-juce-wrapper.cpp
++++ b/clap-juce-wrapper.cpp
+@@ -1013,7 +1013,7 @@
+     {
+         // For now hardcode to stereo out. Fix this obviously.
+         const auto bus = processor->getBus(isInput, (int)index);
+-        const auto busDefaultLayout = bus->getDefaultLayout();
++        const auto busDefaultLayout = bus->getCurrentLayout();
+
+         // For now we only support mono or stereo buses
+         jassert(busDefaultLayout == juce::AudioChannelSet::mono() ||
+@@ -1068,17 +1068,31 @@
+
+         return true;
+     }
+-    uint32_t audioPortsConfigCount() const noexcept override
++    bool implementsAudioPortsConfig() const noexcept override { return true; }
++    uint32_t audioPortsConfigCount() const noexcept override { return 2; }
++    bool audioPortsGetConfig(uint32_t index, clap_audio_ports_config *config) const noexcept override
+     {
+-        DBG("audioPortsConfigCount CALLED - returning 0");
+-        return 0;
+-    }
+-    bool audioPortsGetConfig(uint32_t /*index*/,
+-                             clap_audio_ports_config * /*config*/) const noexcept override
++        if (index >= audioPortsConfigCount())
++            return false;
++        *config = {};
++        config->id = index == 0 ? 2 : 1;
++        snprintf(config->name, sizeof(config->name), "%s", index == 0 ? "Stereo" : "Mono");
++        config->input_port_count = config->output_port_count = 1;
++        config->has_main_input = config->has_main_output = true;
++        config->main_input_channel_count = config->main_output_channel_count = config->id;
++        config->main_input_port_type = config->main_output_port_type =
++            index == 0 ? CLAP_PORT_STEREO : CLAP_PORT_MONO;
++        return true;
++    }
++    bool audioPortsSetConfig(clap_id id) noexcept override
+     {
+-        return false;
++        if (isActive() || (id != 1 && id != 2))
++            return false;
++        auto layout = processor->getBusesLayout();
++        layout.getChannelSet(true, 0) = layout.getChannelSet(false, 0) =
++            id == 1 ? juce::AudioChannelSet::mono() : juce::AudioChannelSet::stereo();
++        return processor->setBusesLayout(layout);
+     }
+-    bool audioPortsSetConfig(clap_id /*configId*/) noexcept override { return false; }
+
+     bool implementsNotePorts() const noexcept override { return true; }
+     uint32_t notePortsCount(bool is_input) const noexcept override
+@@ -1436,6 +1450,8 @@
+         if (paramVariant.processorParam == processor->getBypassParameter())
+             info->flags = info->flags | CLAP_PARAM_IS_BYPASS;
+
++        if (dynamic_cast<juce::AudioParameterChoice *>(paramVariant.processorParam))
++            info->flags |= CLAP_PARAM_IS_STEPPED | CLAP_PARAM_IS_ENUM;
+         if (paramVariant.processorParam->isBoolean())
+         {
+             // This condition used to say || paramVariant.processorParam->isDiscrete())
