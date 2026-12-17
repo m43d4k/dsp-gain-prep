@@ -95,7 +95,7 @@ ctest --test-dir build --output-on-failure
 
 ## macOS arm64 向けのリリース
 
-mise と uv を使うと、`mise run build` で両形式を `build/primary` にビルドできる。初回は uv で `.venv` を作成する。リリースには GitHub CLI（`gh`）での認証も必要になる。
+mise と uv を使うと、`mise run build` で両形式を `build` にビルドできる。初回は uv で `.venv` を作成する。リリースには GitHub CLI（`gh`）での認証も必要になる。
 
 1. `mise run prepare-release X.Y.Z` を実行する。版番号は `v` を付けずに指定する。CMake の版番号を更新し、前回の公開タグ以降（初回は全履歴）のコミットから `release-notes/vX.Y.Z.md` の下書きを作成する。再実行時は既存のノートを保持する。
 2. DSP、VST3、CLAP のテストとアドホック署名・arm64 の検証結果を確認する。配布物は `build/release/GainPrep-vX.Y.Z-macOS-arm64.zip` で、直下に `GainPrep.clap` と `GainPrep.vst3` が入る。

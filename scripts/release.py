@@ -9,7 +9,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 CMAKE = Path("CMakeLists.txt")
-BUILD = Path("build/primary")
+BUILD = Path("build")
 PACKAGES = Path("build/release")
 DRAFT = "<!-- DRAFT -->"
 VERSION = r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
