@@ -24,8 +24,8 @@ FetchContent_Declare(clap_juce_extensions
 FetchContent_MakeAvailable(JUCE clap_juce_extensions)
 
 juce_add_plugin(GainPrep
-    COMPANY_NAME "Warf ARCANA"
-    BUNDLE_ID com.warfarcana.gainprep
+    COMPANY_NAME "Warf"
+    BUNDLE_ID com.warfarcana.GainPrep.Vst3
     PLUGIN_MANUFACTURER_CODE Warf
     PLUGIN_CODE GnPr
     FORMATS VST3
@@ -39,7 +39,7 @@ target_link_libraries(GainPrep PRIVATE GainPrepDSP juce::juce_audio_processors
     PUBLIC juce::juce_recommended_config_flags)
 
 clap_juce_extensions_plugin(TARGET GainPrep
-    CLAP_ID com.warfarcana.gainprep
+    CLAP_ID com.warfarcana.GainPrep
     CLAP_USE_JUCE_PARAMETER_RANGES ALL
     CLAP_FEATURES audio-effect utility mono stereo)
 
@@ -72,6 +72,10 @@ if(BUILD_TESTING AND APPLE)
 endif()
 
 if(APPLE)
+    # The CLAP wrapper defaults the bundle identifier to the CLAP ID.
+    set_property(TARGET GainPrep_CLAP PROPERTY MACOSX_BUNDLE_GUI_IDENTIFIER
+        "com.warfarcana.GainPrep.Clap")
+
     # Seal the complete bundles after JUCE has generated moduleinfo.json.
     foreach(plugin IN ITEMS GainPrep_VST3 GainPrep_CLAP)
         add_custom_command(TARGET ${plugin} POST_BUILD
