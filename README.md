@@ -100,4 +100,5 @@ mise と uv を使うと、`mise run build` で両形式を `build` にビルド
 1. `mise run prepare-release X.Y.Z` を実行する。版番号は `v` を付けずに指定する。CMake の版番号を更新し、前回の公開タグ以降（初回は全履歴）のコミットから `release-notes/vX.Y.Z.md` の下書きを作成する。再実行時は既存のノートを保持する。
 2. DSP、VST3、CLAP のテストとアドホック署名・arm64 の検証結果を確認する。配布物は `build/release/GainPrep-vX.Y.Z-macOS-arm64.zip` で、直下に `GainPrep.clap` と `GainPrep.vst3` が入る。
 3. ノートの先頭行を `# リリースタイトル`、以降を利用者向けの日本語の説明に仕上げ、`<!-- DRAFT -->` と作業用のコミット一覧を削除する。
-4. 公開の承認後、版番号とノートを含む変更をコミットし、作業ツリーがクリーンな状態で `mise run release` を実行する。再ビルドと検証後、HEAD のタグを origin に push し、ZIP を添付して GitHub Release を公開する。
+4. 公開の承認後、版番号とノートを含む変更をコミットし、そのコミットを GitHub に反映しておく。作業ツリーがクリーンな状態で `mise run release` を実行する。
+5. タスクは GitHub に HEAD のコミットが存在することを確認し、再ビルドと検証後に `gh api` でそのコミットにタグを作成する。`gh release create` で ZIP を添付して公開する。タスク内で `git push` は実行しない。

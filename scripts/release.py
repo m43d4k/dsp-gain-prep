@@ -101,6 +101,18 @@ def check_clean():
         sys.exit("Commit the reviewed changes before publishing.")
 
 
+def ensure_github_tag(tag, commit):
+    api = "repos/{owner}/{repo}/git"
+    ref = f"refs/tags/{tag}"
+    remote = output("gh", "api", f"{api}/matching-refs/tags/{tag}",
+                    "--jq", f'.[] | select(.ref == "{ref}") | .object.sha')
+    if not remote:
+        run("gh", "api", "--method", "POST", f"{api}/refs",
+            "-f", f"ref={ref}", "-f", f"sha={commit}", "--silent")
+    elif remote != commit:
+        sys.exit(f"GitHub tag {tag} does not point directly to HEAD.")
+
+
 def publish(notes, tag, commit):
     heading, _, body = notes.read_text(encoding="utf-8").partition("\n")
     title = heading.removeprefix("# ").strip()
@@ -111,14 +123,17 @@ def publish(notes, tag, commit):
     local = output("git", "tag", "--list", tag)
     if local and output("git", "rev-parse", f"{ref}^{{commit}}") != commit:
         sys.exit(f"Local {tag} points to another commit.")
+    try:
+        run("gh", "api", "repos/{owner}/{repo}/git/commits/" + commit, "--silent")
+    except subprocess.CalledProcessError:
+        sys.exit(f"Cannot verify HEAD {commit} on GitHub. Check gh access and publish the commit first.")
     archive = build_package(tag)
     check_clean()
     if output("git", "rev-parse", "HEAD") != commit:
         sys.exit("HEAD changed during the build.")
+    ensure_github_tag(tag, commit)
     if not local:
         run("git", "tag", tag, commit)
-    run("git", "push", "--dry-run", "origin", ref)
-    run("git", "push", "origin", ref)
     run("gh", "release", "create", tag, archive, "--verify-tag", "--title", title,
         "--notes-file", "-", input=body.strip() + "\n", text=True)
 
